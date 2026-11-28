@@ -7,6 +7,7 @@
 
 // Modular simulation loop using primitive variables
 #include <iostream>
+#include <iomanip>  
 using namespace std;
 
 //1. MOVE COMMAND
@@ -145,6 +146,24 @@ if (itemSymbol == ENT_CABINET_TRAIN_KEY && !objectives[OBJ_CABINET_UNLOCKED])
  cout << "The Security Cabinet is locked! Use 'unlock' with the 3-digit code first.\n";
  return false;
  }
+
+bool consumable = (itemSymbol == ENT_ENERGY_PACK ||
+                   itemSymbol == ENT_EMERGENCY_TOOLKIT ||
+                   itemSymbol == ENT_OBSERVATION_TOKEN);
+if (!consumable)
+{
+ if (hasItem(inventory, inventoryCount, itemSymbol))
+ {
+  cout << "You already have that item.\n";
+  return false;
+ }
+ if (inventoryCount >= MAX_INVENTORY_CAPACITY)
+ {
+  cout << "Inventory is full man!\n";
+  return false;
+ }
+}
+
 // Remove item from room array
 for (int i = foundIdx; i < entityCount - 1; i++)
 {
@@ -288,7 +307,7 @@ return false;
 }
 
 //5. UNLOCK CABINET COMMAND
-bool handleUnlockCabinetCommand(const char* code, int currentFloor, int currentRoom,bool objectives[NUM_OBJECTIVES], int& score,char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], int& entityCount)
+bool handleUnlockCabinetCommand(const char* code, int currentFloor, int currentRoom,int& energy, int& time,bool objectives[NUM_OBJECTIVES], int& score,char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM], int& entityCount)
 {
 if (currentFloor != 5 || currentRoom != 1)
 {
@@ -305,6 +324,7 @@ return false;
 if (verifyCabinetCode(code, objectives))
 {
 objectives[OBJ_CABINET_UNLOCKED] = true;
+applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME); // FIX (bug 4)
 applyScoreDelta(score, SCORE_CABINET_UNLOCK);
 // Ensure train Key is present in F5-R1 to collect
 int fIdx = currentFloor - 1; //fIdx is for floor index while rIdx is for room index
@@ -356,7 +376,14 @@ while (!checkEndConditions(energy, time, objectives))
 renderDashboard(playerFloor, playerRoom, energy, time, score,inventory, inventoryCount, emergencyTripsLeft);
 cout << "Commands: move, inspect, collect, use, unlock, map, goals, save, load, quit\n";
 cout << "Enter command: ";
-cin >> cmd;
+// FIX (bug 1 + 2): safe read with width limit, handles bad input and end of input
+if (!(cin >> setw(MAX_NAME_LEN) >> cmd))
+{
+ if (cin.eof()) break;
+ cin.clear();
+ cin.ignore(10000, '\n');
+ continue;
+}
 int fIdx = playerFloor - 1;
 int rIdx = playerRoom - 1;
 
@@ -364,7 +391,15 @@ if (stringEquals(cmd, "move"))
 {
 int f, r;
 cout << "Target Floor (1-5) and Room (1-4): ";
-cin >> f >> r;
+// FIX (bug 1): bad input no longer causes an infinite loop
+if (!(cin >> f >> r))
+{
+ if (cin.eof()) break;
+ cin.clear();
+ cin.ignore(10000, '\n');
+ cout << "Invalid input. Enter two numbers.\n";
+ continue;
+}
 bool lift2Ready = objectives[OBJ_FUSE_INSTALLED] && objectives[OBJ_LIFT_PASS];
 handleMoveCommand(f, r, playerFloor, playerRoom, energy, time, horizontalConn, inventory, inventoryCount,emergencyTripsLeft, lift2Ready);
 } 
@@ -376,7 +411,14 @@ else if (stringEquals(cmd, "collect"))
 {
 char sym;
 cout << "Enter item symbol: ";
-cin >> sym;
+// FIX (bug 1)
+if (!(cin >> sym))
+{
+ if (cin.eof()) break;
+ cin.clear();
+ cin.ignore(10000, '\n');
+ continue;
+}
 if (handleCollectCommand(sym, playerFloor, playerRoom, energy, time, score,roomEntities, entityCounts[fIdx][rIdx], inventory, inventoryCount, objectives))
  {
  if (sym == ENT_EMERGENCY_CARD)
@@ -389,15 +431,29 @@ if (handleCollectCommand(sym, playerFloor, playerRoom, energy, time, score,roomE
 else if (stringEquals(cmd, "use")) {
 char sym;
 cout << "Enter item symbol: ";
-cin >> sym;
+// FIX (bug 1)
+if (!(cin >> sym))
+{
+ if (cin.eof()) break;
+ cin.clear();
+ cin.ignore(10000, '\n');
+ continue;
+}
 handleUseCommand(sym, playerFloor, playerRoom, energy, time, score, inventory, inventoryCount, objectives);
 } 
 else if (stringEquals(cmd, "unlock"))
  {
   char code[MAX_NAME_LEN];
   cout << "Enter 3-digit cabinet code: ";
-  cin >> code;
-  handleUnlockCabinetCommand(code, playerFloor, playerRoom, objectives, score, roomEntities, entityCounts[fIdx][rIdx]);
+  // FIX (bug 1 + 2)
+  if (!(cin >> setw(MAX_NAME_LEN) >> code))
+  {
+   if (cin.eof()) break;
+   cin.clear();
+   cin.ignore(10000, '\n');
+   continue;
+  }
+  handleUnlockCabinetCommand(code, playerFloor, playerRoom, energy, time, objectives, score, roomEntities, entityCounts[fIdx][rIdx]); // FIX (bug 4)
   }
   else if (stringEquals(cmd, "map"))
   {
