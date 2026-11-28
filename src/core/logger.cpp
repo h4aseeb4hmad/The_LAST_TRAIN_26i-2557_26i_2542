@@ -65,49 +65,92 @@ char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],int entity
  return false;
     }
 
- // Basic player stats
- in >> playerFloor >>playerRoom;
- in >> energy>> time >> score >>emergencyTripsLeft;
+ // Temporary storage
+ int tFloor = 0, tRoom = 0, tEnergy = 0, tTime = 0, tScore = 0, tTrips = 0, tInvCount = 0;
+ char tInv[MAX_INVENTORY_CAPACITY];
+ bool tObj[NUM_OBJECTIVES];
+ char tEnt[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM];
+ int tCnt[NUM_FLOORS][ROOMS_PER_FLOOR];
 
- // Safe bounds using util.h (clampInt)
- playerFloor = clampInt(playerFloor, 1, NUM_FLOORS);
- playerRoom = clampInt(playerRoom, 1, ROOMS_PER_FLOOR);
- energy = clampInt(energy, 0, MAX_ENERGY);
- time = clampInt(time, 0, MAX_TIME);
+ // Basic player stats
+ in >> tFloor >> tRoom;
+ in >> tEnergy >> tTime >> tScore >> tTrips;
+ in >> tInvCount;
+
+ if (in.fail() || tFloor < 1 || tFloor > NUM_FLOORS || tRoom < 1 || tRoom > ROOMS_PER_FLOOR
+     || tInvCount < 0 || tInvCount > MAX_INVENTORY_CAPACITY)
+ {
+  cout << "Error: Save file is corrupt.\n";
+  return false;
+ }
 
  // Inventory
- in >> inventoryCount;
- inventoryCount = clampInt(inventoryCount, 0, MAX_INVENTORY_CAPACITY);
-
- for (int i = 0; i < inventoryCount; i++)
+ for (int i = 0; i < tInvCount; i++)
  {
-    in >> inventory[i];
-    }
-
+    in >> tInv[i];
+ }
 
  // Objectives
  for (int i=0; i < NUM_OBJECTIVES; i++)
  {
   int flag =0;
   in >> flag;
-  objectives[i] = (flag != 0);
-    }
+  tObj[i] = (flag != 0);
+ }
 
  // Room entities
  for (int f=0; f < NUM_FLOORS; f++)
  {
   for (int r=0; r < ROOMS_PER_FLOOR; r++)
     {
-     in >> entityCounts[f][r];
-     entityCounts[f][r] = clampInt(entityCounts[f][r], 0, MAX_ENTITIES_PER_ROOM);
-     for (int k =0; k < entityCounts[f][r]; k++)
+     in >> tCnt[f][r];
+     if (in.fail() || tCnt[f][r] < 0 || tCnt[f][r] > MAX_ENTITIES_PER_ROOM)
      {
-     in >> roomEntities[f][r][k];
+      cout << "Error: Save file is corrupt.\n";
+      return false;
+     }
+     for (int k =0; k < tCnt[f][r]; k++)
+     {
+     in >> tEnt[f][r][k];
      }
     }
 }
 
+if (in.fail())
+{
+ cout << "Error: Save file is corrupt.\n";
+ return false;
+}
 in.close();
+
+// File is valid, now copy into the real game variables
+playerFloor = clampInt(tFloor, 1, NUM_FLOORS);
+playerRoom = clampInt(tRoom, 1, ROOMS_PER_FLOOR);
+energy = clampInt(tEnergy, 0, MAX_ENERGY);
+time = clampInt(tTime, 0, MAX_TIME);
+score = tScore;
+emergencyTripsLeft = tTrips;
+inventoryCount = tInvCount;
+for (int i = 0; i < tInvCount; i++)
+{
+ inventory[i] = tInv[i];
+}
+for (int i = 0; i < NUM_OBJECTIVES; i++)
+{
+ objectives[i] = tObj[i];
+}
+for (int f = 0; f < NUM_FLOORS; f++)
+{
+ for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+ {
+  entityCounts[f][r] = tCnt[f][r];
+  for (int k = 0; k < tCnt[f][r]; k++)
+  {
+   roomEntities[f][r][k] = tEnt[f][r][k];
+  }
+ }
+}
+
 return true;
 }
 
@@ -144,6 +187,3 @@ void writeGameSummaryReport(const char* filename,int score, int remainingEnergy,
 
  out.close();
 }
-
-
-
