@@ -307,7 +307,7 @@ bool loadInitialState(const char* filename, int& playerFloor, int& playerRoom, i
         if(startRoom>1) // checking left connection if player can leave room from the left side
         {
             char left=horizontalConn[f][startRoom-2]; 
-            if(left!=CONN_NONE && left!=CONN_SOLID_WALL)
+            if(left!=CONN_NONE && left!=CONN_SOLID_WALL && left!=CONN_LIFT_1)
             {
                 return true;
             }
@@ -315,7 +315,7 @@ bool loadInitialState(const char* filename, int& playerFloor, int& playerRoom, i
         if(startRoom<ROOMS_PER_FLOOR) // checking right connection
         {
             char right=horizontalConn[f][startRoom-1];
-            if(right!=CONN_NONE && right!=CONN_SOLID_WALL)
+            if(right!=CONN_NONE && right!=CONN_SOLID_WALL && right!=CONN_LIFT_1)
             {
                 return true;
             }
