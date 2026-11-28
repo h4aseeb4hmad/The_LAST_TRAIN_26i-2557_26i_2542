@@ -48,7 +48,7 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR, const char hori
         }
         char conn=horizontalConn[fromF-1][leftRoom-1];
         outConnType=conn;
-        if(conn==CONN_NONE || conn==CONN_SOLID_WALL)
+        if(conn==CONN_NONE || conn==CONN_SOLID_WALL || conn==LIFT1_TYPE)
         {
             return false;
         }
