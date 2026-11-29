@@ -38,11 +38,19 @@ int main() {
         return 1;
     }
 
-    if (!validateStartingRoom(playerFloor, playerRoom, horizontalConn)) 
-    {
-    std::cerr << "Error: Invalid starting room!\n";
-    return 1;
-     }
+    bool ok = false;
+    while (!ok) {
+        std::cout << "Choose starting floor (1-5) and room (1-4): ";
+        if (!(std::cin >> playerFloor >> playerRoom)) {
+            if (std::cin.eof()) return 1;
+            std::cin.clear();
+            std::cin.ignore(10000, '\n');
+            std::cout << "Enter two numbers.\n";
+            continue;
+        }
+        ok = validateStartingRoom(playerFloor, playerRoom, horizontalConn);
+        if (!ok) std::cout << "Invalid starting room.\n";
+    }
 
     std::cout << "===========================================\n";
     std::cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
