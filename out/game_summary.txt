@@ -1,0 +1,27 @@
+=========================================
+       THE LAST TRAIN - GAME SUMMARY     
+=========================================
+Mission Result : DEFEAT
+Final Score : 0 / 520
+Remaining Energy : 96
+Remaining Time : 47
+
+--- Objectives Checklist ---
+Master Key Collected : No
+Clue Digit 4 Found : No
+Clue Digit 2 Found : No
+Clue Digit 7 Found : No
+Cabinet Unlocked : No
+Train Key Acquired : No
+Fuse Installed : No
+Lift Pass Collected : No
+Passenger Rescued : No
+Cat Secured : No
+Train Prepared : No
+=========================================
+
+--- Session Audit ---
+1. move | Energy 97 | Time 48
+2. inspect | Energy 96 | Time 47
+3. save | Energy 96 | Time 47
+4. out | Energy 96 | Time 47
