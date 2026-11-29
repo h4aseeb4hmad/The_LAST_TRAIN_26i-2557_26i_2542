@@ -12,7 +12,7 @@ const int BAR_LENGTH=20;
 const string ROOM_NAMES[NUM_FLOORS][ROOMS_PER_FLOOR]={{"Entrance lobby","Reception","Waiting Area","Utility Room"},{"Lounge","Archive","Lab","Meeting Room"},{"Stairwell Annex","Security Vestibule","Animal Room","Control Room"},{"First Aid Station","Medical Room","Maintenance Corridor","Office"},{"Security Room","Train Boarding Platform","Storage Room","Observation Deck"}};
 
 const string CONNECTORS[NUM_FLOORS][ROOMS_PER_FLOOR-1]={{"W","L1","D"},{"D","L1","D"},{"L","W","D"},{"W","#","D"},{"D","D","W"}}; //this array stores connection between rooms as there are 4 rooms so there is 3 connections between them
-const string OBJECTIVE_NAME[NUM_OBJECTIVES]={"Master Key Collected","Clue digit 4 found","Clue digit 2 found","Clue digit 7 found","Cabinet unlocked (code 427)","Train Key acquired","Fuse collected","Fuse installed at control panel","Lift pass collected","Lift 2 active","Passenger rescued","Cat carrier collected","Cat rescued","Train prepared","Mission won","Mission failed"}; //this array stores objectives of the game.each position represent one objective
+const string OBJECTIVE_NAME[NUM_OBJECTIVES]={"Master Key Collected","Clue digit 4 found","Clue digit 2 found","Clue digit 7 found","Cabinet unlocked","Train Key acquired","Fuse collected","Fuse installed at control panel","Lift pass collected","Lift 2 active","Passenger rescued","Cat carrier collected","Cat rescued","Train prepared","Mission won","Mission failed"}; //this array stores objectives of the game.each position represent one objective
 
 string makeBar(int value,int maxValue) //builds a text bar like [######.....]  //creates energy and time bars
 {
