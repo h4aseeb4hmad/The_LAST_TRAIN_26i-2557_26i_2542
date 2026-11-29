@@ -3,8 +3,8 @@
 =========================================
 Mission Result : DEFEAT
 Final Score : 0 / 520
-Remaining Energy : 96
-Remaining Time : 47
+Remaining Energy : 99
+Remaining Time : 49
 
 --- Objectives Checklist ---
 Master Key Collected : No
@@ -21,7 +21,6 @@ Train Prepared : No
 =========================================
 
 --- Session Audit ---
-1. move | Energy 97 | Time 48
-2. inspect | Energy 96 | Time 47
-3. save | Energy 96 | Time 47
-4. out | Energy 96 | Time 47
+1. inspect | Energy 99 | Time 49
+2. map | Energy 99 | Time 49
+3. save | Energy 99 | Time 49
