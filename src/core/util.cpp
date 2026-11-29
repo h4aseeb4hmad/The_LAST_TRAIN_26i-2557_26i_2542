@@ -29,7 +29,7 @@ void trimWhitespace(char* str) //removing extra spaces from the beggining and fr
         length++;
     }
     int end=length-1; //-1 because string positions start from 0
-    while(end>=0 && (str[end]==' ' || str[end]=='\n' || str[end]=='\r')) //removing spaces from the end or you can say from right side as "hello  "
+    while(end>=0 && (str[end]==' ' || str[end]=='\t' || str[end]=='\n' || str[end]=='\r')) //removing spaces from the end or you can say from right side as "hello  "
     {
         str[end]='\0';
         end--;
@@ -39,7 +39,7 @@ void trimWhitespace(char* str) //removing extra spaces from the beggining and fr
     {
         start++;
     }
-    if(start>0) //shifting the remainig character to the right side
+    if(start>0) //shifting the remainig character to the left side
     {
         int i=0;
         while(str[start+i]!='\0')
