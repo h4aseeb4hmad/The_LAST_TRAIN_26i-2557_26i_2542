@@ -8,6 +8,8 @@
 // Modular simulation loop using primitive variables
 #include <iostream>
 #include <iomanip>  
+#include <fstream>
+#include <cstring>
 using namespace std;
 
 //1. MOVE COMMAND
@@ -370,6 +372,10 @@ return false;
 void runSimulation(int& playerFloor, int& playerRoom,int& energy, int& time, int& score,char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
 {
 char cmd[MAX_NAME_LEN];
+char logCmd[300][MAX_NAME_LEN];
+int logE[300];
+int logT[300];
+int logCount = 0;
 while (!checkEndConditions(energy, time, objectives))
 {
 // Display UI using viewer_iface.h
@@ -485,6 +491,14 @@ else if (stringEquals(cmd, "quit"))
   {
     cout << "Unknown command.\n";
     }
+    if (logCount < 300)
+{
+    strncpy(logCmd[logCount], cmd, MAX_NAME_LEN - 1);
+    logCmd[logCount][MAX_NAME_LEN - 1] = '\0';
+    logE[logCount] = energy;
+    logT[logCount] = time;
+    logCount++;
+}
  }
 
 // Final result & summary report using logger.h
@@ -499,4 +513,14 @@ else if (stringEquals(cmd, "quit"))
 }
 
 writeGameSummaryReport("out/game_summary.txt", score, energy, time, objectives, won);
+ofstream aud("out/game_summary.txt", ios::app);
+if (aud)
+{
+    aud << "\n--- Session Audit ---\n";
+    for (int i = 0; i < logCount; i++)
+    {
+        aud << i + 1 << ". " << logCmd[i] << " | Energy " << logE[i] << " | Time " << logT[i] << "\n";
+    }
+    aud.close();
+}
 }
